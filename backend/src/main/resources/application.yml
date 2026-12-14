@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: recosphere-ai
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/recosphere}
+    username: ${POSTGRES_USER:recosphere}
+    password: ${POSTGRES_PASSWORD:change-me}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed}
+    clean-disabled: true
+
+server:
+  port: ${SERVER_PORT:8081}
+  # Local development only: keep the admin API off the network. Phase 7 adds
+  # authentication and authorization; loopback binding is still defense in depth.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
+
+recosphere:
+  embedding:
+    model: ${EMBEDDING_MODEL:nomic-embed-text}
+    model-version: ${EMBEDDING_MODEL_VERSION:v1.5}
+    dimensions: ${EMBEDDING_DIMENSIONS:768}
+    base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+    connect-timeout: ${OLLAMA_CONNECT_TIMEOUT:5s}
+    read-timeout: ${OLLAMA_READ_TIMEOUT:120s}
+    max-input-characters: ${EMBEDDING_MAX_INPUT_CHARACTERS:6000}
+    batch-size: ${EMBEDDING_BATCH_SIZE:8}
+    max-batch-inputs: ${EMBEDDING_MAX_BATCH_INPUTS:16}
+    retry-attempts: ${EMBEDDING_RETRY_ATTEMPTS:0}
+    default-run-limit: ${EMBEDDING_DEFAULT_RUN_LIMIT:20}
+
+  search:
+    fusion-constant: ${SEARCH_FUSION_CONSTANT:60}
+    candidate-limit: ${SEARCH_CANDIDATE_LIMIT:50}
+    default-page-size: ${SEARCH_DEFAULT_PAGE_SIZE:10}
+    max-page-size: ${SEARCH_MAX_PAGE_SIZE:50}
+    max-query-length: ${SEARCH_MAX_QUERY_LENGTH:200}
+
+  recommendation:
+    candidate-limit: ${RECOMMENDATION_CANDIDATE_LIMIT:100}
+    default-limit: ${RECOMMENDATION_DEFAULT_LIMIT:10}
+    max-limit: ${RECOMMENDATION_MAX_LIMIT:50}
+    max-positive-items: ${RECOMMENDATION_MAX_POSITIVE_ITEMS:10}
+    max-negative-items: ${RECOMMENDATION_MAX_NEGATIVE_ITEMS:10}
+    max-text-length: ${RECOMMENDATION_MAX_TEXT_LENGTH:500}
+    positive-weight: ${RECOMMENDATION_POSITIVE_WEIGHT:0.55}
+    text-weight: ${RECOMMENDATION_TEXT_WEIGHT:0.35}
+    category-weight: ${RECOMMENDATION_CATEGORY_WEIGHT:0.25}
+    multi-source-bonus: ${RECOMMENDATION_MULTI_SOURCE_BONUS:0.05}
+    negative-penalty-weight: ${RECOMMENDATION_NEGATIVE_PENALTY_WEIGHT:0.40}
+    negative-similarity-threshold: ${RECOMMENDATION_NEGATIVE_SIMILARITY_THRESHOLD:0.78}
+    negative-suppression-threshold: ${RECOMMENDATION_NEGATIVE_SUPPRESSION_THRESHOLD:0.82}
+    min-similarity: ${RECOMMENDATION_MIN_SIMILARITY:0.60}
+    min-z-score: ${RECOMMENDATION_MIN_Z_SCORE:0.0}
+    min-candidates-for-z-score: ${RECOMMENDATION_MIN_CANDIDATES_FOR_Z_SCORE:3}
+    mmr-lambda: ${RECOMMENDATION_MMR_LAMBDA:0.70}
+    default-diversity: ${RECOMMENDATION_DEFAULT_DIVERSITY:true}
+
+  collaborative:
+    min-support: ${COLLABORATIVE_MIN_SUPPORT:2}
+    min-seeds: ${COLLABORATIVE_MIN_SEEDS:2}
+    save-weight: ${COLLABORATIVE_SAVE_WEIGHT:0.50}
+    similarity-floor: ${COLLABORATIVE_SIMILARITY_FLOOR:0.05}
+    support-smoothing: ${COLLABORATIVE_SUPPORT_SMOOTHING:1.0}
+    max-feedback-rows: ${COLLABORATIVE_MAX_FEEDBACK_ROWS:50000}
+    query-timeout-seconds: ${COLLABORATIVE_QUERY_TIMEOUT_SECONDS:2}
+    candidate-limit: ${COLLABORATIVE_CANDIDATE_LIMIT:100}
+
+  hybrid:
+    content-weight: ${HYBRID_CONTENT_WEIGHT:0.65}
+    collaborative-weight: ${HYBRID_COLLABORATIVE_WEIGHT:0.35}
+
+  web-security:
+    # Empty in development; the deploy profile requires HTTPS origins and the
+    # reverse-proxy CIDR, and fails fast when either is missing.
+    allowed-origins: ${RECOSPHERE_ALLOWED_ORIGINS:}
+    trusted-proxies: ${RECOSPHERE_TRUSTED_PROXIES:}
+
+  deploy:
+    migration-only: ${DEPLOY_MIGRATION_ONLY:false}
+    allow-seed: ${DEPLOY_ALLOW_SEED:false}
+
+  security:
+    bcrypt-strength: ${SECURITY_BCRYPT_STRENGTH:12}
+    login-rate-limit: ${SECURITY_LOGIN_RATE_LIMIT:10}
+    registration-rate-limit: ${SECURITY_REGISTRATION_RATE_LIMIT:5}
+    rate-limit-window: ${SECURITY_RATE_LIMIT_WINDOW:60s}
+    rate-limit-max-keys: ${SECURITY_RATE_LIMIT_MAX_KEYS:10000}
+    # Optional one-time local bootstrap. Leave blank in normal operation; see
+    # docs/security.md. Never put real credentials in application.yml.
+    bootstrap-admin-username: ${RECOSPHERE_BOOTSTRAP_ADMIN_USERNAME:}
+    bootstrap-admin-password: ${RECOSPHERE_BOOTSTRAP_ADMIN_PASSWORD:}
+
+  personalization:
+    max-positive-items: ${PERSONALIZATION_MAX_POSITIVE_ITEMS:10}
+    max-negative-items: ${PERSONALIZATION_MAX_NEGATIVE_ITEMS:10}
+    max-category-preferences: ${PERSONALIZATION_MAX_CATEGORY_PREFERENCES:6}
+    max-text-length: ${PERSONALIZATION_MAX_TEXT_LENGTH:500}
+    max-exclusions: ${PERSONALIZATION_MAX_EXCLUSIONS:200}
+    exclude-engaged-items: ${PERSONALIZATION_EXCLUDE_ENGAGED_ITEMS:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+info:
+  app:
+    name: RecoSphereAI
+    description: Personalized recommendation platform with vector search
+    phase: 7

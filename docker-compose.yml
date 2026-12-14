@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# RecoSphereAI - Phase 3 infrastructure
+#
+# Storage services only. Backend/frontend application containers are added
+# in a later phase.
+#
+# PostgreSQL data lives in a named Docker volume inside the E:-backed
+# docker_data.vhdx. Redis is intentionally ephemeral: it is a future cache,
+# so persistence is not justified at this phase.
+#
+# Host ports are bound to loopback only and avoid ports used by other local
+# projects (PostgreSQL 5433, Redis 6379, backend 8081).
+# ---------------------------------------------------------------------------
+
+name: recosphere-ai
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg17
+    container_name: recosphere-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-recosphere}
+      POSTGRES_USER: ${POSTGRES_USER:-recosphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.2.13-alpine
+    container_name: recosphere-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+    name: recosphere-postgres-data

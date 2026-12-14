@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------------------
+# RecoSphereAI
+# Everything generated, downloaded, or environment-specific stays out of Git.
+# ---------------------------------------------------------------------------
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Project-local toolchain and caches (large, E:-only)
+.tools/
+.cache/
+models/
+datasets/*
+!datasets/README.md
+infrastructure/data/*
+!infrastructure/data/.gitkeep
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.vite/
+frontend/node_modules/.tmp/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+deploy/.env.deploy
+deploy/certs/
+deploy/backups/
+*.pem
+*.key
+
+# IDE / editors
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.classpath
+.project
+
+# Reports and generated documentation
+reports/
+site/

@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# RecoSphereAI - deployment profile
+#
+# Activated only with SPRING_PROFILES_ACTIVE=deploy. Development defaults are
+# deliberately overridden here; DeploymentEnvironmentPostProcessor refuses to
+# start when this file is combined with insecure values.
+#
+# The runtime never runs migrations and never seeds demo data by default.
+# ---------------------------------------------------------------------------
+
+server:
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  shutdown: graceful
+  # Forwarded headers are handled by TrustedProxyClientIpFilter, not by a
+  # framework-wide strategy that would trust arbitrary clients.
+  forward-headers-strategy: none
+  max-http-request-header-size: 16KB
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    connection-timeout: 5s
+    max-http-form-post-size: 256KB
+    max-swallow-size: 256KB
+    threads:
+      max: 50
+      min-spare: 5
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:true}
+        same-site: lax
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/recosphere}
+    username: ${POSTGRES_USER:recosphere_app}
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      pool-name: recosphere-deploy
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: ${DB_POOL_MIN:2}
+      connection-timeout: 5000
+      validation-timeout: 2000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      keepalive-time: 60000
+      initialization-fail-timeout: 10000
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    validate-on-migrate: true
+    clean-disabled: true
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+        dependencies:
+          include: db,ollama
+
+recosphere:
+  web-security:
+    allowed-origins: ${RECOSPHERE_ALLOWED_ORIGINS:}
+    trusted-proxies: ${RECOSPHERE_TRUSTED_PROXIES:}
+  deploy:
+    migration-only: ${DEPLOY_MIGRATION_ONLY:false}
+    allow-seed: ${DEPLOY_ALLOW_SEED:false}
+  embedding:
+    base-url: ${OLLAMA_BASE_URL:http://host.docker.internal:11434}
+    connect-timeout: ${OLLAMA_CONNECT_TIMEOUT:2s}
+    read-timeout: ${OLLAMA_READ_TIMEOUT:30s}
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
